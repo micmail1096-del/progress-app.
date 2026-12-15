@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1420">
+<meta name="description" content="Your personal dashboard for habits, fitness, study, faith, sleep and goals.">
+<title>PROGRESS.</title>
+<style>
+:root{--bg:#09121e;--panel:#111f2e;--panel2:#192b3e;--text:#f2f6fa;--muted:#91a5b9;--line:#24384d;--accent:#66b4ff;--green:#8ed6b0;--navy:#10243a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:86px}
+header{padding:25px 20px 18px;background:linear-gradient(145deg,#102a45,#0b1420);border-bottom:1px solid #1e3851}
+.kicker{color:var(--accent);font-size:11px;letter-spacing:2px;font-weight:800}
+h1{font-size:30px;letter-spacing:1px;margin:5px 0}header p{color:var(--muted);margin:0;font-size:13px}
+main{padding:16px;max-width:650px;margin:auto}.section{display:none}.section.active{display:block}
+h2{font-size:20px;margin:8px 0 14px}.sub{color:var(--muted);font-size:13px;margin-top:-8px}
+.card{background:linear-gradient(145deg,#142438,#101c2a);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #00000018}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.big{font-size:27px;font-weight:750}.muted{color:var(--muted);font-size:13px}
+.progress{height:8px;background:#26394d;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;background:var(--accent);width:0%;border-radius:20px}
+button{border:0;border-radius:12px;background:var(--accent);color:#102030;padding:11px 14px;font-weight:700;font-size:14px}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.small{padding:8px 10px;font-size:12px}
+input,select,textarea{width:100%;background:#101a24;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;margin:6px 0 10px}
+label{display:block;color:var(--muted);font-size:12px;margin-top:8px}
+.check{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.check:last-child{border:0}.check input{width:19px;height:19px;margin:0;accent-color:#8bc5ff}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0c1724;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--muted);padding:7px 4px;min-width:0;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.active{color:var(--accent);background:#14283d;border-radius:10px}nav span{font-size:18px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:13px}.day{background:#0d1a28;border:1px solid var(--line);border-radius:11px;padding:9px 2px;text-align:center;color:var(--muted);font-size:11px}.day strong{display:block;color:var(--text);font-size:14px;margin-top:4px}.day.selected{background:#163b5e;border-color:#4b9ce5;color:#b9ddff}.day.today strong{color:var(--accent)}.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:100px;margin-top:14px}.barcol{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:6px;color:var(--muted);font-size:10px}.bartrack{height:72px;width:100%;background:#213449;border-radius:7px;display:flex;align-items:end;overflow:hidden}.barfill{width:100%;background:linear-gradient(180deg,#83c7ff,#347fc1);border-radius:7px;min-height:2px}.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#0e1b29;border:1px solid var(--line);border-radius:13px;padding:12px}.stat strong{display:block;font-size:22px;margin-top:3px}
+form{margin-top:12px}.empty{color:var(--muted);font-size:13px;padding:10px 0}
+.notice{font-size:12px;color:var(--muted);line-height:1.5}
+.danger{background:#3a2028;color:#ffc2c8;border:1px solid #653541}.delete{padding:7px 9px;font-size:11px;white-space:nowrap}.taskrow{display:flex;align-items:center;gap:9px}.taskrow .tasktext{flex:1;min-width:0}.taskrow .tasktext.done{text-decoration:line-through;opacity:.55}.monthgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}.monthhead{text-align:center;color:var(--muted);font-size:10px;padding:4px 0}.calday{min-height:43px;padding:5px 2px;background:#0d1a28;border:1px solid var(--line);border-radius:9px;color:var(--text);font-size:12px;position:relative}.calday.mutedday{opacity:.35}.calday.selected{border-color:var(--accent);background:#163b5e}.calday.today{color:var(--accent);font-weight:800}.calday .dot{display:block;width:5px;height:5px;border-radius:50%;background:var(--green);margin:3px auto 0}.historybars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:105px;margin-top:12px}.historycol{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;font-size:9px;color:var(--muted)}.historytrack{height:78px;width:100%;background:#203247;border-radius:5px;display:flex;align-items:end;overflow:hidden}.historyfill{width:100%;background:linear-gradient(180deg,#8bcaff,#347fc1);border-radius:5px;min-height:2px}.reminderstatus{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<header><div class="kicker">YOUR PERSONAL DASHBOARD · V0.3</div><h1>PROGRESS.</h1><p>Faith. Discipline. Growth. Consistency.</p></header>
+<main>
+<section id="home" class="section active">
+  <div class="row"><div><div class="muted" id="today"></div><h2 style="margin-bottom:3px">Today's progress</h2></div><div class="big" id="percent">0%</div></div>
+  <div class="progress"><div class="bar" id="overallBar"></div></div>
+  <div class="card"><div class="row"><b>YOUR WEEK</b><div class="row" style="gap:6px"><button class="secondary small" id="prevWeek" aria-label="Previous week">‹</button><button class="secondary small" id="nextWeek" aria-label="Next week">›</button></div></div><div id="weekStrip" class="week"></div><div class="muted" id="weekLabel" style="margin-top:10px"></div><div id="weekBars" class="bars"></div></div>
+  <div class="card"><div class="row"><b>MONTHLY CALENDAR</b><div class="row" style="gap:6px"><button class="secondary small" id="prevMonth" aria-label="Previous month">‹</button><button class="secondary small" id="nextMonth" aria-label="Next month">›</button></div></div><div id="monthLabel" class="muted" style="margin-top:8px"></div><div id="monthGrid" class="monthgrid"></div><p class="notice">Tap a date to view that day's habit checklist.</p></div>
+  <div class="statgrid"><div class="stat"><div class="muted">HABITS TODAY</div><strong id="habitCount">0 / 0</strong></div><div class="stat"><div class="muted">WORKOUTS THIS WEEK</div><strong id="workoutStat">0</strong></div><div class="stat"><div class="muted">STUDY TASKS DONE</div><strong id="studyStat">0</strong></div><div class="stat"><div class="muted">GOALS COMPLETED</div><strong id="goalStat">0</strong></div></div>
+  <div class="card"><div class="row"><b>PROGRESS HISTORY</b><span class="muted">Last 14 days</span></div><div id="historyBars" class="historybars"></div><div id="historySummary" class="muted" style="margin-top:10px"></div></div>
+  <div class="card"><div class="row"><div><b id="focusTitle">Today's focus</b><div class="muted">Small steps count. Keep going.</div></div><span style="font-size:25px">🎯</span></div><p class="notice">Choose a few realistic priorities. You can build consistency without trying to make every day perfect.</p></div>
+  <div class="card"><b>Quick check-in</b><div class="muted" style="margin-top:5px">Log your sleep or add a study task from the tabs below.</div></div>
+</section>
+
+<section id="habits" class="section">
+  <h2>Daily habits</h2><p class="sub">Make your own checklist for today.</p>
+  <div class="card"><div id="habitList"></div>
+  <form id="habitForm"><label for="habitInput">Add a habit</label><div class="row"><input id="habitInput" placeholder="e.g. Read for 15 minutes" required><button>Add</button></div></form></div>
+  <div class="card"><b>Daily reminder</b><p class="notice">Set a reminder for prayer, study, exercise or another routine.</p><label for="reminderTime">Reminder time</label><input id="reminderTime" type="time"><label for="reminderText">Reminder message</label><input id="reminderText" placeholder="e.g. Time for your evening reading"><div class="row"><button id="saveReminder">Save reminder</button><button class="secondary" id="enableNotifications">Enable notifications</button></div><div id="reminderStatus" class="reminderstatus">Reminders are checked while PROGRESS is open.</div></div>
+  <p class="notice">Your checklist resets each new day. Your habit names stay saved on this device.</p>
+</section>
+
+<section id="fitness" class="section">
+  <h2>Fitness tracker</h2><p class="sub">Record your training. Progress at a safe, steady pace.</p>
+  <div class="card"><form id="workoutForm">
+    <label>Activity</label><select id="activity"><option>Strength workout</option><option>Running</option><option>Football practice</option><option>Walking</option><option>Mobility / stretching</option><option>Other</option></select>
+    <label>Duration (minutes)</label><input id="duration" type="number" min="1" max="600" placeholder="e.g. 35" required>
+    <label>Notes (optional)</label><input id="workoutNote" placeholder="How did it go?">
+    <button>Save workout</button>
+  </form></div>
+  <div class="card"><b>Recent activity</b><div id="workoutList" class="empty">No workouts logged yet.</div></div>
+</section>
+
+<section id="study" class="section">
+  <h2>Study planner</h2><p class="sub">One task at a time.</p>
+  <div class="card"><form id="studyForm">
+    <label>Subject</label><input id="subject" placeholder="e.g. Economics" required>
+    <label>Task</label><input id="studyTask" placeholder="e.g. Revise Chapter 2" required>
+    <button>Add study task</button>
+  </form></div>
+  <div class="card"><b>Your tasks</b><div id="studyList" class="empty">No study tasks yet.</div></div>
+</section>
+
+<section id="faith" class="section">
+  <h2>Faith</h2><p class="sub">Make room for prayer and time with God.</p>
+  <div class="card"><div id="faithList"></div></div>
+  <div class="card"><label for="verse">Bible reading / reflection notes</label><textarea id="verse" rows="4" placeholder="What did you read? What stood out to you?"></textarea><button id="saveVerse">Save reflection</button><p id="savedMsg" class="muted"></p></div>
+</section>
+
+<section id="sleep" class="section">
+  <h2>Sleep tracker</h2><p class="sub">Rest is part of getting stronger and learning well.</p>
+  <div class="card"><form id="sleepForm">
+    <label>Bedtime</label><input id="bedtime" type="time" required>
+    <label>Wake-up time</label><input id="waketime" type="time" required>
+    <button>Save sleep record</button>
+  </form><p id="sleepResult" class="muted"></p></div>
+  <div class="card"><b>Recent sleep records</b><div id="sleepList" class="empty">No sleep records yet.</div></div>
+</section>
+
+<section id="goals" class="section">
+  <h2>Goals & progress</h2><p class="sub">Choose goals that matter to you.</p>
+  <div class="card"><form id="goalForm">
+    <label>Goal</label><input id="goalInput" placeholder="e.g. Finish my project" required>
+    <label>Target date (optional)</label><input id="goalDate" type="date">
+    <button>Add goal</button>
+  </form></div>
+  <div class="card"><b>Your goals</b><div id="goalList" class="empty">No goals yet.</div></div>
+</section>
+</main>
+<nav>
+<button class="active" data-tab="home"><span>⌂</span>Home</button>
+<button data-tab="habits"><span>✓</span>Habits</button>
+<button data-tab="fitness"><span>🏃</span>Fitness</button>
+<button data-tab="study"><span>📚</span>Study</button>
+<button data-tab="faith"><span>✝</span>Faith</button>
+<button data-tab="sleep"><span>☾</span>Sleep</button>
+<button data-tab="goals"><span>◎</span>Goals</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const dateKey=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`};
+const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const today=dateKey(new Date());
+let selectedDate=today,weekOffset=0,monthOffset=0;
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+function load(key,fallback){try{return JSON.parse(localStorage.getItem('wakeup_'+key))??fallback}catch{return fallback}}
+function save(key,val){localStorage.setItem('wakeup_'+key,JSON.stringify(val))}
+let habits=load('habits',['Drink water','Pray','Read the Bible','Study','Move / exercise']);
+let checks=load('checks_'+selectedDate,[]);
+let workouts=load('workouts',[]),tasks=load('tasks',[]),faith=load('faith',[]),goals=load('goals',[]),sleeps=load('sleeps',[]);
+function renderHabits(){ $('habitList').innerHTML='';habits.forEach((h,i)=>{let d=document.createElement('label');d.className='check';let c=document.createElement('input');c.type='checkbox';c.checked=checks.includes(i);c.onchange=()=>{checks=c.checked?[...checks,i]:checks.filter(x=>x!==i);save('checks_'+selectedDate,checks);renderHabits();updateHome()};let s=document.createElement('span');s.textContent=h;d.append(c,s);$('habitList').append(d)});$('habitCount').textContent=checks.length+' / '+habits.length}
+$('habitForm').onsubmit=e=>{e.preventDefault();habits.push($('habitInput').value.trim());$('habitInput').value='';save('habits',habits);renderHabits();updateHome()};
+function updateHome(){checks=load('checks_'+selectedDate,[]);let p=habits.length?Math.round(checks.length/habits.length*100):0;$('percent').textContent=p+'%';$('overallBar').style.width=p+'%';$('habitCount').textContent=checks.length+' / '+habits.length;$('focusTitle').textContent=selectedDate===today?"Today's focus":fromKey(selectedDate).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+' focus';$('workoutStat').textContent=workouts.filter(w=>w.date>=weekStartKey()&&w.date<=weekEndKey()).length;$('studyStat').textContent=tasks.filter(t=>t.done).length;$('goalStat').textContent=goals.filter(g=>g.done).length;renderWeek();renderMonth();renderHistory()}
+function weekStartKey(){let d=fromKey(today);d.setDate(d.getDate()-((d.getDay()+6)%7)+weekOffset*7);return dateKey(d)}
+function weekEndKey(){let d=fromKey(weekStartKey());d.setDate(d.getDate()+6);return dateKey(d)}
+function renderWeek(){let start=fromKey(weekStartKey());let strip=$('weekStrip'),bars=$('weekBars');strip.innerHTML='';bars.innerHTML='';let end=new Date(start);end.setDate(end.getDate()+6);$('weekLabel').textContent=start.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' – '+end.toLocaleDateString(undefined,{month:'short',day:'numeric'});for(let i=0;i<7;i++){let d=new Date(start);d.setDate(start.getDate()+i);let key=dateKey(d),done=load('checks_'+key,[]).length;let pct=habits.length?Math.round(done/habits.length*100):0;let b=document.createElement('button');b.className='day'+(key===selectedDate?' selected':'')+(key===today?' today':'');b.innerHTML='<span>'+d.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2)+'</span><strong>'+d.getDate()+'</strong>';b.onclick=()=>{selectedDate=key;checks=load('checks_'+key,[]);$('today').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});renderHabits();updateHome()};strip.append(b);let col=document.createElement('div');col.className='barcol';let track=document.createElement('div');track.className='bartrack';let fill=document.createElement('div');fill.className='barfill';fill.style.height=pct+'%';track.append(fill);let label=document.createElement('span');label.textContent=d.toLocaleDateString(undefined,{weekday:'short'}).slice(0,1);col.append(track,label);bars.append(col)}}
+$('prevWeek').onclick=()=>{weekOffset--;renderWeek()};$('nextWeek').onclick=()=>{weekOffset++;renderWeek()}
+function renderMonth(){let base=fromKey(today);base.setDate(1);base.setMonth(base.getMonth()+monthOffset);$('monthLabel').textContent=base.toLocaleDateString(undefined,{month:'long',year:'numeric'});let grid=$('monthGrid');grid.innerHTML='';['M','T','W','T','F','S','S'].forEach(x=>{let h=document.createElement('div');h.className='monthhead';h.textContent=x;grid.append(h)});let firstOffset=(base.getDay()+6)%7;let days=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();for(let i=0;i<firstOffset;i++){let blank=document.createElement('div');grid.append(blank)}for(let n=1;n<=days;n++){let d=new Date(base.getFullYear(),base.getMonth(),n),key=dateKey(d),done=load('checks_'+key,[]).length,b=document.createElement('button');b.className='calday'+(key===selectedDate?' selected':'')+(key===today?' today':'');b.textContent=n;if(done>0){let dot=document.createElement('i');dot.className='dot';b.append(dot)}b.onclick=()=>{selectedDate=key;checks=load('checks_'+key,[]);$('today').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});renderHabits();updateHome()};grid.append(b)}}
+$('prevMonth').onclick=()=>{monthOffset--;renderMonth()};$('nextMonth').onclick=()=>{monthOffset++;renderMonth()};
+function renderHistory(){let wrap=$('historyBars');wrap.innerHTML='';let total=0,count=0;for(let i=13;i>=0;i--){let d=fromKey(today);d.setDate(d.getDate()-i);let key=dateKey(d),done=load('checks_'+key,[]).length,pct=habits.length?Math.round(done/habits.length*100):0;total+=pct;if(pct>0)count++;let col=document.createElement('div');col.className='historycol';let track=document.createElement('div');track.className='historytrack';let fill=document.createElement('div');fill.className='historyfill';fill.style.height=pct+'%';track.append(fill);let label=document.createElement('span');label.textContent=d.getDate();col.append(track,label);wrap.append(col)}$('historySummary').textContent='You completed at least one habit on '+count+' of the last 14 days. Average daily completion: '+Math.round(total/14)+'%.'}
+function renderWorkouts(){$('workoutList').innerHTML=workouts.length?'': 'No workouts logged yet.';workouts.slice(0,8).forEach((w,i)=>{let d=document.createElement('div');d.className='item taskrow';let t=document.createElement('span');t.className='tasktext';t.textContent=w.date+' · '+w.activity+' · '+w.duration+' min'+(w.note?' — '+w.note:'');let del=document.createElement('button');del.className='danger delete';del.textContent='Delete';del.onclick=()=>{if(confirm('Delete this workout record?')){workouts.splice(i,1);save('workouts',workouts);renderWorkouts();updateHome()}};d.append(t,del);$('workoutList').append(d)})}
+$('workoutForm').onsubmit=e=>{e.preventDefault();workouts.unshift({date:today,activity:$('activity').value,duration:$('duration').value,note:$('workoutNote').value});save('workouts',workouts);$('workoutForm').reset();renderWorkouts();updateHome()};
+function renderTasks(){$('studyList').innerHTML=tasks.length?'':'No study tasks yet.';tasks.forEach((t,i)=>{let d=document.createElement('div');d.className='item taskrow';let c=document.createElement('input');c.type='checkbox';c.checked=t.done;c.style.width='19px';c.style.margin='0';c.onchange=()=>{tasks[i].done=c.checked;save('tasks',tasks);renderTasks();updateHome()};let s=document.createElement('span');s.className='tasktext'+(t.done?' done':'');s.textContent=t.subject+' — '+t.task;let del=document.createElement('button');del.className='danger delete';del.textContent='Delete';del.setAttribute('aria-label','Delete study task');del.onclick=()=>{if(confirm('Delete this study task?')){tasks.splice(i,1);save('tasks',tasks);renderTasks();updateHome()}};d.append(c,s,del);$('studyList').append(d)})}
+$('studyForm').onsubmit=e=>{e.preventDefault();tasks.push({subject:$('subject').value.trim(),task:$('studyTask').value.trim(),done:false});save('tasks',tasks);$('studyForm').reset();renderTasks();updateHome()};
+const faithItems=['Morning prayer','Bible reading','Evening prayer','Rosary (if I choose)'];
+function renderFaith(){$('faithList').innerHTML='';faithItems.forEach((f,i)=>{let d=document.createElement('label');d.className='check';let c=document.createElement('input');c.type='checkbox';c.checked=faith.includes(i);c.onchange=()=>{faith=c.checked?[...faith,i]:faith.filter(x=>x!==i);save('faith',faith)};let s=document.createElement('span');s.textContent=f;d.append(c,s);$('faithList').append(d)})}
+$('saveVerse').onclick=()=>{save('reflection',$('verse').value);$('savedMsg').textContent='Reflection saved on this device.'};$('verse').value=load('reflection','');
+$('sleepForm').onsubmit=e=>{e.preventDefault();let a=$('bedtime').value,b=$('waketime').value;let start=new Date('2000-01-01T'+a),end=new Date('2000-01-01T'+b);if(end<=start)end.setDate(end.getDate()+1);let mins=Math.round((end-start)/60000);sleeps.unshift({date:today,bed:a,wake:b,mins});save('sleeps',sleeps);$('sleepResult').textContent='Recorded '+Math.floor(mins/60)+'h '+mins%60+'m. Sleep needs vary; use this to notice patterns.';renderSleeps()};
+function renderSleeps(){$('sleepList').innerHTML=sleeps.length?'':'No sleep records yet.';sleeps.slice(0,7).forEach(s=>{let d=document.createElement('div');d.className='item';d.textContent=s.date+' · '+s.bed+' to '+s.wake+' · '+Math.floor(s.mins/60)+'h '+s.mins%60+'m';$('sleepList').append(d)})}
+function renderGoals(){$('goalList').innerHTML=goals.length?'':'No goals yet.';goals.forEach((g,i)=>{let d=document.createElement('div');d.className='item taskrow';let c=document.createElement('input');c.type='checkbox';c.checked=g.done;c.style.width='19px';c.style.margin='0';c.onchange=()=>{goals[i].done=c.checked;save('goals',goals);renderGoals();updateHome()};let s=document.createElement('span');s.className='tasktext'+(g.done?' done':'');s.textContent=g.name+(g.date?' · due '+g.date:'');let del=document.createElement('button');del.className='danger delete';del.textContent='Delete';del.onclick=()=>{if(confirm('Delete this goal?')){goals.splice(i,1);save('goals',goals);renderGoals();updateHome()}};d.append(c,s,del);$('goalList').append(d)})}
+$('goalForm').onsubmit=e=>{e.preventDefault();goals.push({name:$('goalInput').value.trim(),date:$('goalDate').value,done:false});save('goals',goals);$('goalForm').reset();renderGoals();updateHome()};
+let reminder=load('reminder',null),lastReminderKey='';if(reminder){$('reminderTime').value=reminder.time||'';$('reminderText').value=reminder.text||'';$('reminderStatus').textContent='Saved reminder: '+reminder.time+' — '+reminder.text}
+$('saveReminder').onclick=()=>{let time=$('reminderTime').value,text=$('reminderText').value.trim()||'Time for your planned routine.';if(!time){$('reminderStatus').textContent='Choose a reminder time first.';return}reminder={time,text};save('reminder',reminder);$('reminderStatus').textContent='Reminder saved. It will be checked while PROGRESS is open.'};
+$('enableNotifications').onclick=async()=>{if(!('Notification' in window)){$('reminderStatus').textContent='This browser does not support notifications here. In-app reminder checks still work while open.';return}try{let permission=await Notification.requestPermission();$('reminderStatus').textContent=permission==='granted'?'Notifications enabled. Keep PROGRESS open for reminders in this version.':'Notification permission was not granted.'}catch(e){$('reminderStatus').textContent='Notifications are unavailable in this browser context.'}};
+function checkReminder(){if(!reminder||!reminder.time)return;let now=new Date(),key=dateKey(now)+'_'+reminder.time;if(now.toTimeString().slice(0,5)===reminder.time&&lastReminderKey!==key){lastReminderKey=key;if('Notification'in window&&Notification.permission==='granted'){new Notification('PROGRESS.',{body:reminder.text})}else{$('reminderStatus').textContent='Reminder: '+reminder.text+' (You can enable browser notifications above.)'}}}setInterval(checkReminder,15000);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+renderHabits();updateHome();renderWorkouts();renderTasks();renderFaith();renderSleeps();renderGoals();
+</script>
+</body></html>
