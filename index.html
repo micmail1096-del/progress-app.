@@ -23,7 +23,7 @@ button.secondary{background:var(--panel2);color:var(--text);border:1px solid var
 button.small{padding:8px 10px;font-size:12px}
 input,select,textarea{width:100%;background:#101a24;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;margin:6px 0 10px}
 label{display:block;color:var(--muted);font-size:12px;margin-top:8px}
-.check{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.check:last-child{border:0}.check input{width:19px;height:19px;margin:0;accent-color:#8bc5ff}
+.check{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.check:last-child{border:0}.check input{width:19px;height:19px;margin:0;accent-color:#8bc5ff}.habit-name{flex:1;min-width:0;color:var(--text);font-size:14px}.habit-actions{display:flex;gap:6px;flex-shrink:0}.habit-actions button{padding:6px 8px;font-size:11px}
 .item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
 nav{position:fixed;bottom:0;left:0;right:0;background:#0c1724;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}
 nav button{background:transparent;color:var(--muted);padding:7px 4px;min-width:0;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -124,8 +124,24 @@ function save(key,val){localStorage.setItem('wakeup_'+key,JSON.stringify(val))}
 let habits=load('habits',['Drink water','Pray','Read the Bible','Study','Move / exercise']);
 let checks=load('checks_'+selectedDate,[]);
 let workouts=load('workouts',[]),tasks=load('tasks',[]),faith=load('faith',[]),goals=load('goals',[]),sleeps=load('sleeps',[]);
-function renderHabits(){ $('habitList').innerHTML='';habits.forEach((h,i)=>{let d=document.createElement('label');d.className='check';let c=document.createElement('input');c.type='checkbox';c.checked=checks.includes(i);c.onchange=()=>{checks=c.checked?[...checks,i]:checks.filter(x=>x!==i);save('checks_'+selectedDate,checks);renderHabits();updateHome()};let s=document.createElement('span');s.textContent=h;d.append(c,s);$('habitList').append(d)});$('habitCount').textContent=checks.length+' / '+habits.length}
-$('habitForm').onsubmit=e=>{e.preventDefault();habits.push($('habitInput').value.trim());$('habitInput').value='';save('habits',habits);renderHabits();updateHome()};
+function renderHabits(){
+  $('habitList').innerHTML='';
+  if(!habits.length){let empty=document.createElement('p');empty.className='empty';empty.textContent='No habits yet. Add one below to build your own checklist.';$('habitList').append(empty)}
+  habits.forEach((h,i)=>{
+    let d=document.createElement('div');d.className='check';
+    let c=document.createElement('input');c.type='checkbox';c.checked=checks.includes(i);c.setAttribute('aria-label','Mark '+h+' complete');
+    c.onchange=()=>{checks=c.checked?[...checks,i]:checks.filter(x=>x!==i);save('checks_'+selectedDate,checks);renderHabits();updateHome()};
+    let s=document.createElement('span');s.className='habit-name';s.textContent=h;
+    let actions=document.createElement('div');actions.className='habit-actions';
+    let edit=document.createElement('button');edit.type='button';edit.className='secondary small';edit.textContent='Edit';edit.setAttribute('aria-label','Rename '+h);
+    edit.onclick=()=>{let next=prompt('Rename this habit:',h);if(next===null)return;next=next.trim();if(!next){alert('Habit name cannot be empty.');return}habits[i]=next;save('habits',habits);renderHabits();updateHome()};
+    let del=document.createElement('button');del.type='button';del.className='danger small';del.textContent='Delete';del.setAttribute('aria-label','Delete '+h);
+    del.onclick=()=>{if(!confirm('Delete “'+h+'”? Its completion marks will also be removed from past dates.'))return;habits.splice(i,1);for(let k=0;k<localStorage.length;k++){let key=localStorage.key(k);if(key&&key.startsWith('wakeup_checks_')){try{let arr=JSON.parse(localStorage.getItem(key))||[];arr=arr.filter(x=>x!==i).map(x=>x>i?x-1:x);localStorage.setItem(key,JSON.stringify(arr))}catch{}}}save('habits',habits);checks=load('checks_'+selectedDate,[]);renderHabits();updateHome()};
+    actions.append(edit,del);d.append(c,s,actions);$('habitList').append(d)
+  });
+  $('habitCount').textContent=checks.length+' / '+habits.length
+}
+$('habitForm').onsubmit=e=>{e.preventDefault();let name=$('habitInput').value.trim();if(!name)return;habits.push(name);$('habitInput').value='';save('habits',habits);renderHabits();updateHome()};
 function updateHome(){checks=load('checks_'+selectedDate,[]);let p=habits.length?Math.round(checks.length/habits.length*100):0;$('percent').textContent=p+'%';$('overallBar').style.width=p+'%';$('habitCount').textContent=checks.length+' / '+habits.length;$('focusTitle').textContent=selectedDate===today?"Today's focus":fromKey(selectedDate).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+' focus';$('workoutStat').textContent=workouts.filter(w=>w.date>=weekStartKey()&&w.date<=weekEndKey()).length;$('studyStat').textContent=tasks.filter(t=>t.done).length;$('goalStat').textContent=goals.filter(g=>g.done).length;renderWeek();renderMonth();renderHistory()}
 function weekStartKey(){let d=fromKey(today);d.setDate(d.getDate()-((d.getDay()+6)%7)+weekOffset*7);return dateKey(d)}
 function weekEndKey(){let d=fromKey(weekStartKey());d.setDate(d.getDate()+6);return dateKey(d)}
